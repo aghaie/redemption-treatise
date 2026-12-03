@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ترجمهٔ سورهٔ فاتحه که هر تکه‌اش به رنگِ پشتوانهٔ قرآنی‌اش است.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>فاتحه به روایتِ قرآن</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+/* Layout: one reading column, verse by verse; tap a colored phrase to open its evidence under the verse */
+:root{
+  --bg:#f6f7f4; --paper:#ffffff; --fg:#1f2522; --muted:#66706b; --line:#dde2dd; --accent:#2f5d50;
+  --ilm:#1f8a4c;   --ilm-t:#dff3e6;
+  --qavi:#2563b8;  --qavi-t:#e0ebfa;
+  --zann:#b7860b;  --zann-t:#fbf0cf;
+  --zaif:#d0602a;  --zaif-t:#fbe3d6;
+  --unk:#7c8580;   --unk-t:#eceeec;
+  --font-fa:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;
+  --font-ar:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141816; --paper:#1b201d; --fg:#e6ebe7; --muted:#9aa49f; --line:#2c3430; --accent:#8cc5b0;
+  --ilm:#4fc27e; --ilm-t:#17331f; --qavi:#6ea3ec; --qavi-t:#182841; --zann:#e2b440; --zann-t:#3a2f10;
+  --zaif:#ee8a57; --zaif-t:#3d2216; --unk:#a2aba6; --unk-t:#2a302d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141816; --paper:#1b201d; --fg:#e6ebe7; --muted:#9aa49f; --line:#2c3430; --accent:#8cc5b0;
+  --ilm:#4fc27e; --ilm-t:#17331f; --qavi:#6ea3ec; --qavi-t:#182841; --zann:#e2b440; --zann-t:#3a2f10;
+  --zaif:#ee8a57; --zaif-t:#3d2216; --unk:#a2aba6; --unk-t:#2a302d; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-fa);font-size:16px;line-height:2.1;direction:rtl}
+.wrap{max-width:720px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-size:1.9rem;margin:0;line-height:1.4;text-wrap:balance}
+header p{margin:.4rem 0 0;color:var(--muted);font-size:.95rem;line-height:1.9}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.88rem;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.legend b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted)}
+.verses{display:grid;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 0}
+.v{padding:16px 20px;display:grid;gap:6px}
+.v+.v{border-top:1px solid var(--line)}
+.ar{font-family:var(--font-ar);font-size:1.6rem;line-height:1.9;color:var(--fg)}
+.ar .n{font-size:1rem;color:var(--muted);font-family:var(--font-fa);margin-inline-start:6px}
+.fa{font-size:1.08rem}
+.seg{border:0;font:inherit;color:inherit;cursor:pointer;padding:1px 4px;border-radius:4px;border-bottom:3px solid;margin:0 -1px}
+.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg[aria-expanded="true"]{box-shadow:0 0 0 2px currentColor inset}
+.L-ilm{background:var(--ilm-t);border-color:var(--ilm)} .L-ilm[aria-expanded="true"]{color:var(--ilm)}
+.L-qavi{background:var(--qavi-t);border-color:var(--qavi)} .L-qavi[aria-expanded="true"]{color:var(--qavi)}
+.L-zann{background:var(--zann-t);border-color:var(--zann)} .L-zann[aria-expanded="true"]{color:var(--zann)}
+.L-zaif{background:var(--zaif-t);border-color:var(--zaif)}
+.L-unk{background:var(--unk-t);border-color:var(--unk);border-bottom-style:dashed}
+.gloss{color:var(--muted);font-size:.92rem}
+.detail{margin-top:6px;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:.93rem;line-height:2}
+.detail h3{margin:0 0 4px;font-size:.95rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:.78rem;font-weight:700;padding:0 8px;border-radius:99px;color:var(--paper)}
+.tag.ilm{background:var(--ilm)}.tag.qavi{background:var(--qavi)}.tag.zann{background:var(--zann)}.tag.zaif{background:var(--zaif)}.tag.unk{background:var(--unk)}
+.detail ul{margin:4px 0 0;padding-inline-start:18px}
+.q{font-family:var(--font-ar);font-size:1.15rem}
+.ref{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
+.ustad{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted)}
+.note{color:var(--muted);font-size:.88rem;line-height:1.9}
+footer{color:var(--muted);font-size:.82rem;line-height:1.9}
+@media (max-width:480px){.v{padding:14px 14px}.ar{font-size:1.4rem}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>سورهٔ فاتحه، ترجمه با گواهِ قرآن</h1>
+    <p>هر تکهٔ ترجمه به رنگِ پشتوانه‌اش است. روی هر تکهٔ رنگی بزن تا آیه‌هایی که معنایش را از آن‌ها گرفته‌ایم ببینی.</p>
+  </header>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="verses" id="verses"></div>
+
+  <p class="note">تکه‌های بی‌رنگ واژه‌های پیونددهنده‌اند (حرف، ضمیر، ساختِ جمله). «نظرِ استاد» (دکتر هانی عطشان) فقط برای مقایسه آمده و در رنگ اثر ندارد؛ داور خودِ قرآن است.</p>
+
+  <footer>قرائتِ ۱۲ آذر ۱۴۰۵. هر شمارش با جست‌وجو در کلِ متنِ قرآن انجام شده است. کانال: <a href="https://t.me/RedemptionTreatise">@RedemptionTreatise</a></footer>
+</div>
+
+<script>
+const LABELS={ilm:"علم",qavi:"ظن قوی",zann:"ظن",zaif:"ظن ضعیف",unk:"ناشناخته"};
+const LDESC={ilm:"قرآن صریح گفته",qavi:"دو گواهِ جدا",zann:"یک گواه",zaif:"گواهِ سست",unk:"قرآن ساکت است"};
+// each verse: ar text + parts. part = string (plain) or {t, l, why, ev:[[ref, quote]], ustad, gloss}
+const V=[
+ {ar:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", p:[
+  {t:"به نامِ الله",l:"ilm",why:"«اسم» در قرآن یعنی نام.",ev:[["۳:۴۵","اسمه المسيح"],["۱۹:۷","اسمه يحيى"]]},"، ",
+  {t:"رحمان",l:"ilm",why:"«الرحمن» نامی هم‌ارزِ «الله» است. معنای ریشه (رحمت) ظن قوی است، برای همین در ترجمه خودِ نام می‌ماند.",ev:[["۱۷:۱۱۰","قل ادعوا الله أو ادعوا الرحمن ۖ أيا ما تدعوا فله الأسماء الحسنى"],["۲۵:۶۰","قالوا وما الرحمن"]]},"، ",
+  {t:"رحیم",l:"qavi",why:"صفتی که بیشتر جفتِ «غفور» می‌آید: رحم‌کننده. بر نمونهٔ کاربردها، نه تعریفِ صریح.",ev:[]},"."]},
+ {ar:"الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", p:[
+  {t:"ستایش",l:"qavi",why:"در نمونه‌ها «الحمد لله» همیشه ستایش در برابرِ کاری از الله است: آفرینش، هدایت، رهایی، بخشش.",ev:[["۶:۱","الحمد لله الذي خلق السماوات والأرض"],["۷:۴۳","الحمد لله الذي هدانا لهذا"],["۲۳:۲۸","الحمد لله الذي نجانا"],["۱۴:۳۹","الحمد لله الذي وهب لي على الكبر"]]},
+  " از آنِ الله است، ",
+  {t:"پروردگارِ جهانیان",l:"ilm",gloss:"(= پروردگارِ آسمان‌ها و زمین و آنچه میانِ آن‌هاست)",why:"قرآن خودش تعریف کرده: فرعون می‌پرسد و موسی پاسخ می‌دهد.",ev:[["۲۶:۲۳–۲۴","قال فرعون وما رب العالمين · قال رب السماوات والأرض وما بينهما"]]},"."]},
+ {ar:"الرَّحْمَٰنِ الرَّحِيمِ", p:[
+  {t:"رحمان",l:"ilm",why:"همان نامِ آیهٔ ۱.",ev:[["۱۷:۱۱۰","قل ادعوا الله أو ادعوا الرحمن"]]},"، ",
+  {t:"رحیم",l:"qavi",why:"همان صفتِ آیهٔ ۱.",ev:[]},"."]},
+ {ar:"مَالِكِ يَوْمِ الدِّينِ", p:[
+  {t:"مالکِ",l:"qavi",why:"مالک دارنده‌ای است که می‌دهد و می‌ستاند. در «روزِ دین» جز او کسی مالکِ چیزی نیست؛ دو گواه.",ev:[["۳:۲۶","قل اللهم مالك الملك تؤتي الملك من تشاء وتنزع الملك ممن تشاء"],["۷۸:۳۷","لا يملكون منه خطابا"]]}," ",
+  {t:"روزِ دین",l:"ilm",gloss:"(روزی که هیچ کس برای کسی مالکِ چیزی نیست)",why:"قرآن خودش تعریف کرده، و با همان ریشهٔ «مالك».",ev:[["۸۲:۱۷–۱۹","وما أدراك ما يوم الدين · ثم ما أدراك ما يوم الدين · يوم لا تملك نفس لنفس شيئا ۖ والأمر يومئذ لله"]]},"."]},
+ {ar:"إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", p:[
+  {t:"تنها تو را می‌پرستیم",l:"qavi",why:"پرستیدن در قرآن پیروی را هم در بر دارد: کسی شیطان را با آیین نمی‌پرستد، ولی پیروی از او «عبادت» خوانده شده.",ev:[["۳۶:۶۰","أن لا تعبدوا الشيطان"],["۱۹:۴۴","يا أبت لا تعبد الشيطان"]]},
+  " و تنها ",
+  {t:"از تو یاری می‌جوییم",l:"qavi",why:"ریشهٔ «عون»: «أعان» یعنی یاری کرد؛ «استعان» یاری خواستن.",ev:[["۱۸:۹۵","فأعينوني بقوة"],["۲۵:۴","وأعانه عليه قوم آخرون"]],ustad:"استاد «نستعين» را از ریشهٔ «عين» (چشمه، منبعِ دانش) می‌داند. اینکه ۱:۵ تنها جایی است که این فعل بی‌«ب» آمده درست است، ولی از ریشهٔ «عين» هیچ فعلِ «استفعل» در قرآن نیست. حکم: ظن ضعیف."},"."]},
+ {ar:"اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", p:[
+  {t:"ما را … برسان",l:"qavi",why:"«هدى» راه نمودن و به راه رساندن است و ضدش «ضلال». فرقِ «هدى» بی‌«إلى» (این‌جا) با «هدى إلى» (۳۸:۲۲) هنوز ناشناخته است.",ev:[["۶:۷۷","لئن لم يهدني ربي لأكونن من القوم الضالين"],["۹۳:۷","ووجدك ضالا فهدى"]]},
+  " به ",
+  {t:"راهِ راست",l:"qavi",why:"قرآن چهار بار پس از فرمانِ پرستش می‌گوید «هذا صراط مستقيم». پس راهِ راست دست‌کم همان پرستشِ آیهٔ ۵ است. چهار بارِ دیگر پیروی و دین را هم راهِ راست خوانده، برای همین «فقط پرستش» نیست.",ev:[["۳:۵۱","إن الله ربي وربكم فاعبدوه ۗ هذا صراط مستقيم"],["۳۶:۶۱","وأن اعبدوني ۚ هذا صراط مستقيم"],["۶:۱۶۱","هداني ربي إلى صراط مستقيم دينا قيما ملة إبراهيم"]],ustad:"استاد: «صراط مستقیم = روشِ خود-اصلاح‌گر». قرآن خودش آن را پرستش و پیروی و دین خوانده؛ این خوانش به‌جای آن ظن ضعیف است."},"."]},
+ {ar:"صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", p:[
+  {t:"راهِ کسانی که به آنان نعمت دادی",l:"ilm",gloss:"(پیامبران، راستگویان، گواهان، نیکان)",why:"قرآن خودش گفته اینان کیستند. در ۴:۶۸–۶۹ «راهِ راست» و «نعمت» دو آیهٔ پیاپی‌اند، به همان ترتیبِ فاتحه.",ev:[["۴:۶۸–۶۹","ولهديناهم صراطا مستقيما · ومن يطع الله والرسول فأولئك مع الذين أنعم الله عليهم من النبيين والصديقين والشهداء والصالحين"],["۱۹:۵۸","أولئك الذين أنعم الله عليهم من النبيين"]]},
+  "؛ نه ",
+  {t:"آنان که خشم بر ایشان فرود آمد",l:"qavi",why:"معنا روشن است: کسانی که خشمِ الله بر آنان فرود آمده. «مغضوب» فقط همین‌جا آمده، ولی «غضب … عليهم» چند بار.",ev:[["۴:۹۳","وغضب الله عليه ولعنه"],["۴۸:۶","وغضب الله عليهم ولعنهم"]]},
+  " ",
+  {t:"[کیستند؟]",l:"unk",why:"سوره نمی‌گوید. تنها آیهٔ دیگری که خشم و گمراهی را با هم دارد ۵:۶۰ است، دربارهٔ کسانی که «عبد الطاغوت». اینکه همان‌ها باشند فقط ظن است.",ev:[["۵:۶۰","من لعنه الله وغضب عليه … وعبد الطاغوت ۚ أولئك شر مكانا وأضل عن سواء السبيل"]]},
+  "، و نه ",
+  {t:"گمراهان",l:"ilm",why:"«ضالّ» یعنی راه‌گم‌کرده؛ گاهی حتی بی‌سرزنش، پیش از هدایت.",ev:[["۹۳:۷","ووجدك ضالا فهدى"],["۲۶:۲۰","فعلتها إذا وأنا من الضالين"],["۶۸:۲۶","قالوا إنا لضالون"]],ustad:"استاد «الضالين» را «گمراه‌کنندگان» می‌خواند. رد: صاحبانِ باغ که راه را گم کرده‌اند می‌گویند «إنا لضالون» (۶۸:۲۶)، و قرآن برای گمراه‌کننده «المضلين» دارد (۱۸:۵۱)."},"."]}
+];
+
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
+const counts={};
+const box=document.getElementById("verses");
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+V.forEach((v,i)=>{
+  const row=el("section","v");
+  const ar=el("div","ar",v.ar); ar.lang="ar"; ar.append(el("span","n","﴿"+fa(i+1)+"﴾")); row.append(ar);
+  const p=el("div","fa"); row.append(p);
+  const det=el("div","detail"); det.hidden=true; det.id="d"+i; row.append(det);
+  v.p.forEach(s=>{
+    if(typeof s==="string"){p.append(s);return}
+    counts[s.l]=(counts[s.l]||0)+1;
+    const b=el("button","seg L-"+s.l,s.t); b.type="button"; b.setAttribute("aria-expanded","false"); b.setAttribute("aria-controls",det.id);
+    b.title=LABELS[s.l];
+    b.onclick=()=>{
+      const open=b.getAttribute("aria-expanded")==="true";
+      row.querySelectorAll(".seg").forEach(x=>x.setAttribute("aria-expanded","false"));
+      if(open){det.hidden=true;return}
+      b.setAttribute("aria-expanded","true"); det.replaceChildren();
+      const h=el("h3"); h.append(el("span","tag "+s.l,LABELS[s.l]), s.t); det.append(h);
+      det.append(el("div",null,s.why));
+      if(s.ev.length){const ul=el("ul");s.ev.forEach(([r,q])=>{const li=el("li");const qq=el("span","q",q);qq.lang="ar";li.append(qq," ",el("span","ref","("+r+")"));ul.append(li)});det.append(ul)}
+      else det.append(el("div","note","گواه: الگوی کاربرد در آیه‌های بسیار، نه یک آیهٔ تعریف‌کننده."));
+      if(s.ustad) det.append(el("div","ustad","نظرِ استاد: "+s.ustad));
+      det.hidden=false;
+    };
+    p.append(b);
+    if(s.gloss){p.append(" ",el("span","gloss",s.gloss))}
+  });
+  box.append(row);
+});
+const lg=document.getElementById("legend");
+Object.keys(LABELS).forEach(k=>{const s=el("span");const i=el("i");i.style.background=`var(--${k})`;s.append(i,LABELS[k]," ",el("b",null,"· "+LDESC[k]+" · "+fa(counts[k]||0)));lg.append(s)});
+</script>
+
+<script>
+(function(){var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData&&!w.platform||w.platform==="unknown")return;
+function th(){document.documentElement.setAttribute("data-theme",w.colorScheme==="dark"?"dark":"light");
+try{var bg=getComputedStyle(document.body).backgroundColor;w.setHeaderColor&&w.setHeaderColor(bg);w.setBackgroundColor&&w.setBackgroundColor(bg)}catch(e){}}
+w.ready();w.expand();th();w.onEvent("themeChanged",th);})();
+</script>
+</body>
+</html>
