@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="سورهٔ بروج، واژه‌به‌واژه از واژه‌نامهٔ قرآنی؛ هر واژه به رنگِ پشتوانه‌اش.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>بروج، واژه‌به‌واژه</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+/* Layout: one reading column, verse by verse; tap a colored phrase to open its evidence under the verse */
+:root{
+  --bg:#f6f7f4; --paper:#ffffff; --fg:#1f2522; --muted:#66706b; --line:#dde2dd; --accent:#2f5d50;
+  --ilm:#1f8a4c;   --ilm-t:#dff3e6;
+  --qavi:#2563b8;  --qavi-t:#e0ebfa;
+  --zann:#b7860b;  --zann-t:#fbf0cf;
+  --zaif:#d0602a;  --zaif-t:#fbe3d6;
+  --unk:#7c8580;   --unk-t:#eceeec;
+  --font-fa:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;
+  --font-ar:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141816; --paper:#1b201d; --fg:#e6ebe7; --muted:#9aa49f; --line:#2c3430; --accent:#8cc5b0;
+  --ilm:#4fc27e; --ilm-t:#17331f; --qavi:#6ea3ec; --qavi-t:#182841; --zann:#e2b440; --zann-t:#3a2f10;
+  --zaif:#ee8a57; --zaif-t:#3d2216; --unk:#a2aba6; --unk-t:#2a302d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141816; --paper:#1b201d; --fg:#e6ebe7; --muted:#9aa49f; --line:#2c3430; --accent:#8cc5b0;
+  --ilm:#4fc27e; --ilm-t:#17331f; --qavi:#6ea3ec; --qavi-t:#182841; --zann:#e2b440; --zann-t:#3a2f10;
+  --zaif:#ee8a57; --zaif-t:#3d2216; --unk:#a2aba6; --unk-t:#2a302d; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-fa);font-size:16px;line-height:2.1;direction:rtl}
+.wrap{max-width:720px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-size:1.9rem;margin:0;line-height:1.4;text-wrap:balance}
+header p{margin:.4rem 0 0;color:var(--muted);font-size:.95rem;line-height:1.9}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.88rem;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.legend b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted)}
+.verses{display:grid;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 0}
+.v{padding:16px 20px;display:grid;gap:6px}
+.v+.v{border-top:1px solid var(--line)}
+.ar{font-family:var(--font-ar);font-size:1.6rem;line-height:1.9;color:var(--fg)}
+.ar .n{font-size:1rem;color:var(--muted);font-family:var(--font-fa);margin-inline-start:6px}
+.fa{font-size:1.08rem}
+.seg{border:0;font:inherit;color:inherit;cursor:pointer;padding:1px 4px;border-radius:4px;border-bottom:3px solid;margin:0 -1px}
+.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg[aria-expanded="true"]{box-shadow:0 0 0 2px currentColor inset}
+.L-ilm{background:var(--ilm-t);border-color:var(--ilm)} .L-ilm[aria-expanded="true"]{color:var(--ilm)}
+.L-qavi{background:var(--qavi-t);border-color:var(--qavi)} .L-qavi[aria-expanded="true"]{color:var(--qavi)}
+.L-zann{background:var(--zann-t);border-color:var(--zann)} .L-zann[aria-expanded="true"]{color:var(--zann)}
+.L-zaif{background:var(--zaif-t);border-color:var(--zaif)}
+.L-unk{background:var(--unk-t);border-color:var(--unk);border-bottom-style:dashed}
+.gloss{color:var(--muted);font-size:.92rem}
+.detail{margin-top:6px;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:.93rem;line-height:2}
+.detail h3{margin:0 0 4px;font-size:.95rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:.78rem;font-weight:700;padding:0 8px;border-radius:99px;color:var(--paper)}
+.tag.ilm{background:var(--ilm)}.tag.qavi{background:var(--qavi)}.tag.zann{background:var(--zann)}.tag.zaif{background:var(--zaif)}.tag.unk{background:var(--unk)}
+.detail ul{margin:4px 0 0;padding-inline-start:18px}
+.q{font-family:var(--font-ar);font-size:1.15rem}
+.ref{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
+.ustad{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted)}
+.note{color:var(--muted);font-size:.88rem;line-height:1.9}
+footer{color:var(--muted);font-size:.82rem;line-height:1.9}
+@media (max-width:480px){.v{padding:14px 14px}.ar{font-size:1.4rem}}
+</style>
+<style>.ws{display:flex;flex-wrap:wrap;gap:10px 6px;align-items:flex-start}
+.w{border:0;font:inherit;color:inherit;background:none;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:4px 6px;border-radius:6px;border-bottom:3px solid transparent;min-width:2.5em}
+.w .a{font-family:var(--font-ar);font-size:1.45rem;line-height:1.7} .w .g{font-size:.78rem;line-height:1.5;color:var(--muted);max-width:9em;text-align:center}
+.w.ilm{background:var(--ilm-t);border-color:var(--ilm)} .w.qavi{background:var(--qavi-t);border-color:var(--qavi)} .w.zann{background:var(--zann-t);border-color:var(--zann)}
+.w.zaif{background:var(--zaif-t);border-color:var(--zaif)} .w.unk{background:var(--unk-t);border-color:var(--unk);border-bottom-style:dashed} .w.none{border-bottom:2px dotted var(--line)}
+.w[aria-expanded="true"]{box-shadow:0 0 0 2px var(--accent) inset} .vn{color:var(--muted);align-self:center;font-size:.95rem}
+.legend .plain{border:1px dotted var(--muted);background:var(--paper)} nav a{color:var(--accent)}</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="note"><a href="surahs.html">→ همهٔ سوره‌ها</a></nav>
+  <header>
+    <h1>سورهٔ بروج، واژه‌به‌واژه</h1>
+    <p>ترجمهٔ روانِ این سوره هنوز نوشته نشده. زیرِ هر واژه معنایی آمده که از کاربردهایش در خودِ قرآن گرفته شده، به رنگِ پشتوانه‌اش. روی هر واژه بزن تا شرحش را ببینی.</p>
+  </header>
+  <div class="legend" id="legend"></div>
+  <div class="verses" id="verses"></div>
+  <p class="note">حرف‌ها و ضمیرها (بی‌رنگ) معنای دستوری دارند، نه داوریِ واژه‌نامه؛ ‹…› ضمیرِ چسبیده است. واژهٔ با زیرخطِ نقطه‌چین هنوز در واژه‌نامه حکم ندارد و به همان صورتِ عربی آمده. جایی که دو معنا با «/» آمده، واژه‌نامه برای این واژه دو معنای جدا دارد و انتخاب میانِ آن‌ها کارِ قرائتِ سوره است.</p>
+  <footer>قرائتِ قرآن با قرآن، آذر ۱۴۰۵. کانال: <a href="https://t.me/RedemptionTreatise">@RedemptionTreatise</a></footer>
+</div>
+<script>
+const LABELS={ilm:"علم",qavi:"ظن قوی",zann:"ظن",zaif:"ظن ضعیف",unk:"ناشناخته"};
+const LDESC={ilm:"قرآن صریح گفته",qavi:"دو گواهِ جدا",zann:"یک گواه",zaif:"گواهِ سست",unk:"قرآن ساکت است"};
+const V=[{"n":1,"w":[{"a":"وَٱلسَّمَآءِ","g":"و بالا، سقف","l":"qavi","n":"بالا، آنچه بالای سرِ ماست: سقف و بنا، جای فرود آمدنِ باران"},{"a":"ذَاتِ","g":"ذُو","l":null,"n":""},{"a":"ٱلْبُرُوجِ","g":"ساخته‌های استوار","l":"qavi","n":"ساخته‌های استوار و نمایان؛ بر زمین پناهگاهِ استوار، در آسمان ساخته‌هایی آراسته برای بینندگان"}]},{"n":2,"w":[{"a":"وَٱلْيَوْمِ","g":"و روز، هنگام، دوره","l":"qavi","n":"روز، و نیز هنگام و دوره؛ اندازه‌اش نزدِ رب با شمارِ ما فرق دارد («وإن يوما عند ربك كألف سنة مما تعدون»)"},{"a":"ٱلْمَوْعُودِ","g":"مَوْعُود","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":3,"w":[{"a":"وَشَاهِدٍ","g":"و گواه","l":"qavi","n":"گواه: کسی که چیزی را دیده یا شنیده و شناخته و به آن گواهی می‌دهد"},{"a":"وَمَشْهُودٍ","g":"و مَشْهُود","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":4,"w":[{"a":"قُتِلَ","g":"مرگ بر او (نفرین)","l":"qavi","n":"خاص: مجهولِ «قتل» در آغازِ جمله، بی‌آنکه کشته‌ای در کار باشد = نفرین (مرگ بر او)؛ «قتل الإنسان ما أكفره»"},{"a":"أَصْحَٰبُ","g":"همراهان","l":"qavi","n":"همراهان و وابستگانِ کسی، جایی یا چیزی"},{"a":"ٱلْأُخْدُودِ","g":"أُخْدُود","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":5,"w":[{"a":"ٱلنَّارِ","g":"آتش","l":"ilm","n":"آتش: حسی (از درخت، برای افروختن و جنگ، مادهٔ آفرینشِ ابلیس) و جایگاهِ عذاب"},{"a":"ذَاتِ","g":"ذُو","l":null,"n":""},{"a":"ٱلْوَقُودِ","g":"سوختِ آتش","l":"qavi","n":"آنچه آتش با آن می‌سوزد و افروخته می‌ماند"}]},{"n":6,"w":[{"a":"إِذْ","g":"آنگاه که","l":null,"n":""},{"a":"هُمْ","g":"آنان","l":null,"n":""},{"a":"عَلَيْهَا","g":"بر ‹او›","l":null,"n":""},{"a":"قُعُودٌ","g":"نشستن","l":"qavi","n":"نشستن، حالتی میانِ ایستادن و به پهلو خفتن؛ نیز ماندن به جای بیرون رفتن"}]},{"n":7,"w":[{"a":"وَهُمْ","g":"و آنان","l":null,"n":""},{"a":"عَلَىٰ","g":"بر","l":null,"n":""},{"a":"مَا","g":"آنچه/نه","l":null,"n":""},{"a":"يَفْعَلُونَ","g":"انجام دادن ‹آنان›","l":"qavi","n":"انجام دادن، کردن"},{"a":"بِٱلْمُؤْمِنِينَ","g":"با/به آن‌که ایمان دارد","l":"ilm","n":"آن‌که ایمان را دارد؛ قرآن «المؤمنون» را با نشانه‌هایشان تعریف می‌کند"},{"a":"شُهُودٌ","g":"گواه","l":"qavi","n":"گواه: کسی که چیزی را دیده یا شنیده و شناخته و به آن گواهی می‌دهد"}]},{"n":8,"w":[{"a":"وَمَا","g":"و آنچه/نه","l":null,"n":""},{"a":"نَقَمُوا۟","g":"خرده گرفتن ‹آنان›","l":"qavi","n":"خرده گرفتن و کینه داشتن به کسی بر سرِ چیزی؛ و در هر چهار جا آن چیز جز ایمان یا نعمت نیست"},{"a":"مِنْهُمْ","g":"از ‹آنان›","l":null,"n":""},{"a":"إِلَّآ","g":"جز","l":null,"n":""},{"a":"أَن","g":"که","l":null,"n":""},{"a":"يُؤْمِنُوا۟","g":"باور داشتن ‹آنان›","l":"qavi","n":"‹آمن بـ›: پذیرفتن و باور داشتن چیزی (خدا، فرشتگان، کتاب‌ها، رسولان، روزِ واپسین)؛ ‹آمن لـ›: باور کردنِ سخنِ کسی؛ با مفعول: ایمنی دادن"},{"a":"بِٱللَّهِ","g":"با/به الله","l":"ilm","n":"نامِ خاصِ معبودِ یگانه: «الله لا إله إلا هو»؛ «إله» اسمِ عام (معبود) جداست"},{"a":"ٱلْعَزِيزِ","g":"چیره","l":"qavi","n":"چیره‌ای که شکست نمی‌خورد، وارونهٔ «الأذل»؛ و نیز کارِ سخت و گران"},{"a":"ٱلْحَمِيدِ","g":"ستوده","l":"qavi","n":"ستوده"}]},{"n":9,"w":[{"a":"ٱلَّذِى","g":"که","l":null,"n":""},{"a":"لَهُۥ","g":"برای او","l":null,"n":""},{"a":"مُلْكُ","g":"فرمانروایی","l":"qavi","n":"فرمانروایی؛ از آنِ الله، که بخشی از آن را به هر که بخواهد می‌دهد و از او می‌گیرد"},{"a":"ٱلسَّمَٰوَٰتِ","g":"بالا، سقف","l":"qavi","n":"بالا، آنچه بالای سرِ ماست: سقف و بنا، جای فرود آمدنِ باران"},{"a":"وَٱلْأَرْضِ","g":"و زمین","l":"qavi","n":"زمین: آنچه بر آن راه می‌روند، می‌کارند، می‌کَنند و سفر می‌کنند؛ گاه سرزمینی معین («الأرض المقدسة»، «أو ينفوا من الأرض»)"},{"a":"وَٱللَّهُ","g":"و الله","l":"ilm","n":"نامِ خاصِ معبودِ یگانه: «الله لا إله إلا هو»؛ «إله» اسمِ عام (معبود) جداست"},{"a":"عَلَىٰ","g":"بر","l":null,"n":""},{"a":"كُلِّ","g":"همه","l":"ilm","n":"همه، هر"},{"a":"شَىْءٍ","g":"چیز","l":"qavi","n":"چیز (هر موجود یا امری)"},{"a":"شَهِيدٌ","g":"گواه","l":"qavi","n":"گواه: آن که بر کسی یا چیزی حاضر و آگاه است و بر آن گواهی می‌دهد؛ «شهداء بالقسط» گواهی‌دهندگان به داد، و «عليه شهداء» گواهانِ کتابی که به آنان سپرده شد"}]},{"n":10,"w":[{"a":"إِنَّ","g":"همانا","l":null,"n":""},{"a":"ٱلَّذِينَ","g":"که","l":null,"n":""},{"a":"فَتَنُوا۟","g":"گرفتار کردن ‹آنان›","l":"qavi","n":"خاص: کارِ آدمی یا شیطان بر دیگری = او را با گزند یا با فریب گرفتار کردن تا از آنچه دارد بیفتد"},{"a":"ٱلْمُؤْمِنِينَ","g":"آن‌که ایمان دارد","l":"ilm","n":"آن‌که ایمان را دارد؛ قرآن «المؤمنون» را با نشانه‌هایشان تعریف می‌کند"},{"a":"وَٱلْمُؤْمِنَٰتِ","g":"و ایمان‌آورنده","l":"qavi","n":"ایمان‌آورنده (مؤنث): زن، یا «رقبة» ایمان‌آورنده"},{"a":"ثُمَّ","g":"سپس","l":null,"n":""},{"a":"لَمْ","g":"نـ (گذشته)","l":null,"n":""},{"a":"يَتُوبُوا۟","g":"بازگشتن ‹آنان›","l":"qavi","n":"بازگشتن: بنده از گناه به سوی خدا باز می‌گردد، و خدا با بخشش بر بنده باز می‌گردد"},{"a":"فَلَهُمْ","g":"پس برای آنان","l":null,"n":""},{"a":"عَذَابُ","g":"رنج و کیفر","l":"qavi","n":"رنج و کیفری که بر کسی وارد می‌شود، در دنیا و آخرت، به دستِ خدا یا انسان؛ در برابرِ رحمت"},{"a":"جَهَنَّمَ","g":"جهنم","l":"ilm","n":"سرای آتشینِ کیفر"},{"a":"وَلَهُمْ","g":"و برای آنان","l":null,"n":""},{"a":"عَذَابُ","g":"رنج و کیفر","l":"qavi","n":"رنج و کیفری که بر کسی وارد می‌شود، در دنیا و آخرت، به دستِ خدا یا انسان؛ در برابرِ رحمت"},{"a":"ٱلْحَرِيقِ","g":"سوزان","l":"qavi","n":"سوزان؛ «عذاب الحريق» عذابِ سوزاندن"}]},{"n":11,"w":[{"a":"إِنَّ","g":"همانا","l":null,"n":""},{"a":"ٱلَّذِينَ","g":"که","l":null,"n":""},{"a":"ءَامَنُوا۟","g":"باور داشتن ‹آنان›","l":"qavi","n":"‹آمن بـ›: پذیرفتن و باور داشتن چیزی (خدا، فرشتگان، کتاب‌ها، رسولان، روزِ واپسین)؛ ‹آمن لـ›: باور کردنِ سخنِ کسی؛ با مفعول: ایمنی دادن"},{"a":"وَعَمِلُوا۟","g":"و کار کردن ‹آنان›","l":"qavi","n":"کار کردن، انجام دادن (نیک یا بد)"},{"a":"ٱلصَّٰلِحَٰتِ","g":"کارهای شایسته","l":"zann","n":"کارهای درست و شایسته، وارونهٔ سیئات و فساد در زمین"},{"a":"لَهُمْ","g":"برای آنان","l":null,"n":""},{"a":"جَنَّٰتٌ","g":"باغِ پر درخت","l":"qavi","n":"باغِ پر درخت و پر میوه؛ هم باغِ زمینی، هم پاداشِ وعده‌داده"},{"a":"تَجْرِى","g":"روان بودن","l":"qavi","n":"روان بودن و رفتن (رود، کشتی، خورشید و ماه)"},{"a":"مِن","g":"از","l":null,"n":""},{"a":"تَحْتِهَا","g":"زیر ‹او›","l":"qavi","n":"زیرِ"},{"a":"ٱلْأَنْهَٰرُ","g":"جویِ روان","l":"qavi","n":"جویِ روان (آب و، در باغِ وعده، شیر و انگبین و جز آن)"},{"a":"ذَٰلِكَ","g":"این برای","l":null,"n":""},{"a":"ٱلْفَوْزُ","g":"رستگاری","l":"ilm","n":"رستگاری: دور شدن از عذاب و درآمدن به جنات"},{"a":"ٱلْكَبِيرُ","g":"بزرگ و سنگین","l":"qavi","n":"بزرگ و سنگین؛ برای انسان: سال‌خورده یا مهتر"}]},{"n":12,"w":[{"a":"إِنَّ","g":"همانا","l":null,"n":""},{"a":"بَطْشَ","g":"بَطْش","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"},{"a":"رَبِّكَ","g":"صاحب‌اختیار ‹تو›","l":"qavi","n":"صاحب‌اختیار و سرپرست، که از سویِ او فرو فرستاده و بخشیده می‌شود و فرمانش باید برده شود؛ برای انسان هم («فيسقي ربه خمرا»)، و «أربابا من دون الله» در کنارِ «ليعبدوا»"},{"a":"لَشَدِيدٌ","g":"برای سخت و پرزور","l":"qavi","n":"سخت و پرزور"}]},{"n":13,"w":[{"a":"إِنَّهُۥ","g":"همانا ‹او›","l":null,"n":""},{"a":"هُوَ","g":"او","l":null,"n":""},{"a":"يُبْدِئُ","g":"يُبْدِئُ","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"},{"a":"وَيُعِيدُ","g":"و أُعِيدُ","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":14,"w":[{"a":"وَهُوَ","g":"و او","l":null,"n":""},{"a":"ٱلْغَفُورُ","g":"بسیار آمرزنده","l":"qavi","n":"بسیار آمرزنده (کنندهٔ «يغفر»)؛ بیشترِ جاها در پایانِ آیه‌های رخصت، توبه، استغفار و گذشت، و گاه جفتِ «شديد العقاب»"},{"a":"ٱلْوَدُودُ","g":"وَدُود","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":15,"w":[{"a":"ذُو","g":"ذُو","l":null,"n":""},{"a":"ٱلْعَرْشِ","g":"جایگاهِ فرمان‌رانی","l":"qavi","n":"جایگاهِ فرمان‌رانی، بالا و برافراشته"},{"a":"ٱلْمَجِيدُ","g":"مَجِيد","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":16,"w":[{"a":"فَعَّالٌ","g":"فَعّال","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"},{"a":"لِّمَا","g":"برای آنچه/نه","l":null,"n":""},{"a":"يُرِيدُ","g":"خواستن، قصد کردن","l":"qavi","n":"خواستن، قصد کردن"}]},{"n":17,"w":[{"a":"هَلْ","g":"آیا","l":null,"n":""},{"a":"أَتَىٰكَ","g":"آمدن ‹تو›","l":"qavi","n":"آمدن؛ با «ب» آوردن"},{"a":"حَدِيثُ","g":"سخن","l":"qavi","n":"سخنی که گفته یا بازگفته می‌شود: گفت‌وگو، داستانِ گذشتگان، و خودِ قرآن"},{"a":"ٱلْجُنُودِ","g":"لشکر، سپاه","l":"qavi","n":"لشکر، سپاه؛ دیدنی یا نادیدنی"}]},{"n":18,"w":[{"a":"فِرْعَوْنَ","g":"فرعون","l":"ilm","n":"نامِ فرمانروایی که بنی‌اسرائیل را آزار می‌داد و غرق شد"},{"a":"وَثَمُودَ","g":"و ثمود","l":"ilm","n":"قومی که صالح، برادرشان، به سویشان فرستاده شد؛ ناقه نشانه‌شان بود، تکذیب کردند و نابود شدند"}]},{"n":19,"w":[{"a":"بَلِ","g":"بلکه","l":null,"n":""},{"a":"ٱلَّذِينَ","g":"که","l":null,"n":""},{"a":"كَفَرُوا۟","g":"نپذیرفتن، ناسپاسی ‹آنان›","l":"qavi","n":"نپذیرفتن و رد کردن (ضدِ «آمن»)، و ناسپاسی (ضدِ «شكر»)؛ نیز بیزاری جستن از کسی"},{"a":"فِى","g":"در","l":null,"n":""},{"a":"تَكْذِيبٍ","g":"تَكْذِيب","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":20,"w":[{"a":"وَٱللَّهُ","g":"و الله","l":"ilm","n":"نامِ خاصِ معبودِ یگانه: «الله لا إله إلا هو»؛ «إله» اسمِ عام (معبود) جداست"},{"a":"مِن","g":"از","l":null,"n":""},{"a":"وَرَآئِهِم","g":"پشت ‹آنان›","l":"qavi","n":"پشتِ چیزی؛ و «ما وراء» = هرچه بیرون و فراتر از آن است"},{"a":"مُّحِيطٌۢ","g":"فراگیرنده","l":"qavi","n":"فراگیرنده از همه سو، که چیزی از او بیرون نیست"}]},{"n":21,"w":[{"a":"بَلْ","g":"بلکه","l":null,"n":""},{"a":"هُوَ","g":"او","l":null,"n":""},{"a":"قُرْءَانٌ","g":"قرءان","l":"qavi","n":"خوانده‌شده و خواندن؛ نامِ آنچه فرو فرستاده شد و راهنماست"},{"a":"مَّجِيدٌ","g":"مَجِيد","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]},{"n":22,"w":[{"a":"فِى","g":"در","l":null,"n":""},{"a":"لَوْحٍ","g":"چیزِ نوشتنی","l":"qavi","n":"چیزی که در آن می‌نویسند و می‌شود آن را افکند و برگرفت"},{"a":"مَّحْفُوظٍۭ","g":"مَحْفُوظ","l":"none","n":"بی‌حکم: واژه‌نامه هنوز برای این واژه حکمی ندارد"}]}];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const counts={},box=document.getElementById("verses");
+V.forEach(v=>{
+  const row=el("section","v"); row.id="v"+v.n;
+  const ws=el("div","ws"),det=el("div","detail"); det.hidden=true; row.append(ws,det);
+  v.w.forEach(w=>{
+    if(w.l)counts[w.l]=(counts[w.l]||0)+1;
+    const b=el("button","w"+(w.l?" "+w.l:"")); b.type="button"; b.setAttribute("aria-expanded","false");
+    const a=el("span","a",w.a); a.lang="ar"; b.append(a, el("span","g",w.g||"·"));
+    if(w.n) b.onclick=()=>{const open=b.getAttribute("aria-expanded")==="true";
+      ws.querySelectorAll(".w").forEach(x=>x.setAttribute("aria-expanded","false"));
+      if(open){det.hidden=true;return}
+      b.setAttribute("aria-expanded","true"); det.replaceChildren();
+      const h=el("h3"); if(LABELS[w.l])h.append(el("span","tag "+w.l,LABELS[w.l])); const q=el("span","q",w.a); q.lang="ar"; h.append(q); det.append(h, el("div",null,w.n)); det.hidden=false};
+    ws.append(b);
+  });
+  ws.append(el("span","vn","﴿"+fa(v.n)+"﴾"));
+  box.append(row);
+});
+const lg=document.getElementById("legend");
+Object.keys(LABELS).filter(k=>counts[k]).forEach(k=>{const s=el("span"),i=el("i");i.style.background=`var(--${k})`;s.append(i,LABELS[k]," ",el("b",null,"· "+LDESC[k]+" · "+fa(counts[k])));lg.append(s)});
+if(counts.none){const s=el("span"),i=el("i","plain");s.append(i,"بی‌حکم ",el("b",null,"· "+fa(counts.none)));lg.append(s)}
+if(location.hash)document.querySelector(location.hash)?.scrollIntoView();
+</script>
+<script>
+(function(){var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData&&!w.platform||w.platform==="unknown")return;
+function th(){document.documentElement.setAttribute("data-theme",w.colorScheme==="dark"?"dark":"light");
+try{var bg=getComputedStyle(document.body).backgroundColor;w.setHeaderColor&&w.setHeaderColor(bg);w.setBackgroundColor&&w.setBackgroundColor(bg)}catch(e){}}
+w.ready();w.expand();th();w.onEvent("themeChanged",th);})();
+</script>
+</body>
+</html>
