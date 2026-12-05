@@ -40,9 +40,6 @@ h1{font-size:2rem;line-height:1.35;margin:2px 0 6px;text-wrap:balance}
 .badge.rev{background:var(--ilm-t);color:var(--ilm)}
 
 /* فهرستِ سوره‌ها */
-.prog{margin:18px 0 6px;font-size:.9rem;color:var(--muted)}
-.prog .track{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
-.prog .fill{height:100%;background:var(--accent);border-radius:99px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 12px}
 .search{flex:1 1 220px;min-width:0;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--fg);font:inherit;font-size:.95rem}
 .seg-ctl{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px}

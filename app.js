@@ -80,9 +80,8 @@ function viewIndex(IX) {
     h("header", "hero",
       h("p", "eyebrow", "ترجمه‌ای که فقط از خودِ قرآن می‌آید"),
       h("h1", null, "قرآن به روایتِ قرآن"),
-      h("p", "lead", "معنای هر واژه از کاربردهایش در خودِ قرآن گرفته شده و رنگش می‌گوید پشتوانه‌اش چقدر است. سوره به سوره پیش می‌رویم؛ سوره‌ای که هنوز ترجمه نشده، واژه‌به‌واژه آمده است."),
+      h("p", "lead", "معنای هر واژه از کاربردهایش در خودِ قرآن گرفته شده و رنگش می‌گوید پشتوانه‌اش چقدر است."),
       h("p", "lead", link("#/about", "more", "این پروژه چیست؟ ←"))),
-    h("div", "prog", `${fa(tr)} سوره از ۱۱۴ با ترجمهٔ روان`, h("div", "track", (() => { const f = h("div", "fill"); f.style.width = (tr / 114 * 100).toFixed(1) + "%"; return f; })())),
     h("div", "tools", q, ctl),
     list,
     h("footer", null, "کانال: ", link("https://t.me/RedemptionTreatise", null, "@RedemptionTreatise")));
