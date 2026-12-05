@@ -59,18 +59,12 @@ let listScroll = 0;
 const norm = s => s.replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[‌\s‌]/g, "").replace(/[أإآ]/g, "ا");
 function viewIndex(IX) {
   document.title = "قرآن به روایتِ قرآن";
-  const tr = IX.s.filter(x => x.st === "tr").length;
   const q = h("input", "search"); q.type = "search"; q.placeholder = "نام یا شمارهٔ سوره"; q.setAttribute("aria-label", "جست‌وجوی سوره");
   q.value = store.get("q") || "";
-  let flt = store.get("flt") || "all";
-  const ctl = h("div", "seg-ctl"); ctl.setAttribute("role", "group");
-  const opts = [["all", "همه"], ["tr", "با ترجمه"], ["w", "واژه‌به‌واژه"]];
-  const btns = opts.map(([k, t]) => { const b = h("button", null, t); b.type = "button"; b.onclick = () => { flt = k; store.set("flt", k); draw(); }; ctl.append(b); return [k, b]; });
   const list = h("div", "list");
   function draw() {
-    btns.forEach(([k, b]) => b.setAttribute("aria-pressed", String(k === flt)));
     const n = norm(q.value.trim()), d = en(q.value.trim());
-    const xs = IX.s.filter(x => (flt === "all" || x.st === flt) && (!n || norm(x.name).includes(n) || String(x.n) === d));
+    const xs = IX.s.filter(x => (!n || norm(x.name).includes(n) || String(x.n) === d));
     list.replaceChildren(...xs.map(card));
     if (!xs.length) list.append(h("p", "empty", "سوره‌ای پیدا نشد."));
   }
@@ -82,7 +76,7 @@ function viewIndex(IX) {
       h("h1", null, "قرآن به روایتِ قرآن"),
       h("p", "lead", "معنای هر واژه از کاربردهایش در خودِ قرآن گرفته شده و رنگش می‌گوید پشتوانه‌اش چقدر است."),
       h("p", "lead", link("#/about", "more", "این پروژه چیست؟ ←"))),
-    h("div", "tools", q, ctl),
+    h("div", "tools", q),
     list,
     h("footer", null, "کانال: ", link("https://t.me/RedemptionTreatise", null, "@RedemptionTreatise")));
   requestAnimationFrame(() => window.scrollTo(0, listScroll));
