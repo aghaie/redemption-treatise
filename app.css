@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 *{box-sizing:border-box}html,body{margin:0}
 :root{
   --bg:#f6f7f4; --paper:#fff; --fg:#1f2522; --muted:#66706b; --line:#dde2dd; --accent:#2f5d50; --accent-t:#e3eee9;
