@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- hand -->
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -58,7 +59,6 @@ header p{margin:.4rem 0 0;color:var(--muted);font-size:.95rem;line-height:1.9}
 .detail ul{margin:4px 0 0;padding-inline-start:18px}
 .q{font-family:var(--font-ar);font-size:1.15rem}
 .ref{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
-.ustad{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted)}
 .note{color:var(--muted);font-size:.88rem;line-height:1.9}
 footer{color:var(--muted);font-size:.82rem;line-height:1.9}
 @media (max-width:480px){.v{padding:14px 14px}.ar{font-size:1.4rem}}
@@ -77,7 +77,7 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.9}
 
   <div class="verses" id="verses"></div>
 
-  <p class="note">تکه‌های بی‌رنگ واژه‌های پیونددهنده‌اند (حرف، ضمیر، ساختِ جمله). استاد (دکتر هانی عطشان) این سوره را شرح نداده و فقط در سه ویدئو به آن اشاره کرده. «نظرِ استاد» فقط برای مقایسه آمده و در رنگ اثر ندارد؛ داور خودِ قرآن است.</p>
+  <p class="note">تکه‌های بی‌رنگ واژه‌های پیونددهنده‌اند (حرف، ضمیر، ساختِ جمله). داور خودِ قرآن است.</p>
 
   <footer>قرائتِ ۱۲ آذر ۱۴۰۵؛ ترجمه در ۱۵ آذر از واژه‌نامهٔ سنجیده دوباره نوشته شد: «أحد» یکی، «الصمد» ناشناخته. هر شمارش با جست‌وجو در کلِ متنِ قرآن انجام شده است. کانال: <a href="https://t.me/RedemptionTreatise">@RedemptionTreatise</a> · <a href="surahs.html">همهٔ سوره‌ها</a></footer>
 </div>
@@ -85,11 +85,11 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.9}
 <script>
 const LABELS={ilm:"علم",qavi:"ظن قوی",zann:"ظن",zaif:"ظن ضعیف",unk:"ناشناخته"};
 const LDESC={ilm:"قرآن صریح گفته",qavi:"دو گواهِ جدا",zann:"یک گواه",zaif:"گواهِ سست",unk:"قرآن ساکت است"};
-// each verse: ar text + parts. part = string (plain) or {t, l, why, ev:[[ref, quote]], ustad, gloss}
+// each verse: ar text + parts. part = string (plain) or {t, l, why, ev:[[ref, quote]], gloss}
 const V=[
  {ar:"قُلْ هُوَ اللَّهُ أَحَدٌ", p:[
   "بگو: «",
-  {t:"او",l:"ilm",why:"«هو» مفرد است: از الله با ضمیرِ یکی سخن رفته، نه با جمع.",ev:[["۱۱۲:۱","قل هو الله أحد"]],ustad:"استاد هم همین را گفته: «he, not they» (او، نه آنان). نتیجه‌ای که از آن می‌گیرد بیرون از این سوره است و این‌جا سنجیده نشده."},
+  {t:"او",l:"ilm",why:"«هو» مفرد است: از الله با ضمیرِ یکی سخن رفته، نه با جمع.",ev:[["۱۱۲:۱","قل هو الله أحد"]]},
   " ",
   {t:"الله",l:"ilm",why:"نامِ معبودِ یگانه؛ قرآن خودش این را می‌گوید.",ev:[["۲:۲۵۵","الله لا إله إلا هو الحي القيوم"],["۲۰:۱۴","إنني أنا الله لا إله إلا أنا"]]},
   " است، ",
@@ -136,7 +136,6 @@ V.forEach((v,i)=>{
       det.append(el("div",null,s.why));
       if(s.ev.length){const ul=el("ul");s.ev.forEach(([r,q])=>{const li=el("li");const qq=el("span","q",q);qq.lang="ar";li.append(qq," ",el("span","ref","("+r+")"));ul.append(li)});det.append(ul)}
       else det.append(el("div","note","گواه: الگوی کاربرد در آیه‌های بسیار، نه یک آیهٔ تعریف‌کننده."));
-      if(s.ustad) det.append(el("div","ustad","نظرِ استاد: "+s.ustad));
       det.hidden=false;
     };
     p.append(b);
