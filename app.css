@@ -131,3 +131,5 @@ details.x>p{margin:6px 0;font-size:.93rem}
 footer{color:var(--muted);font-size:.82rem;margin-top:28px;text-align:center}
 @media (max-width:480px){.v{padding:12px 14px}h3.sec{padding-inline:14px}.ar{font-size:1.4rem}.box{padding:14px 16px}h1{font-size:1.7rem}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a.more{font-weight:500;text-decoration:none}
+.hero p.lead+p.lead{margin-top:8px}

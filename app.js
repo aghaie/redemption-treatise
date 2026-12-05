@@ -22,16 +22,17 @@ const get = p => cache[p] || (cache[p] = fetch(`data/${p}.json?v=${V}`).then(r =
 const pad = n => String(n).padStart(3, "0");
 
 // متنِ گزارش: فقط **پررنگ**، «نقلِ عربی» و ارجاعِ آیه (۱۲:۴۵) ساخته می‌شود؛ بقیه متنِ ساده است
-const RX = /\*\*(.+?)\*\*|«([^»]+)»|(?<![\d۰-۹])([\d۰-۹]{1,3}):([\d۰-۹]{1,3})(?:[–-]([\d۰-۹]{1,3}))?(?![\d۰-۹])/g;
+const RX = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*(.+?)\*\*|«([^»]+)»|(?<![\d۰-۹])([\d۰-۹]{1,3}):([\d۰-۹]{1,3})(?:[–-]([\d۰-۹]{1,3}))?(?![\d۰-۹])/g;
 function rich(t, bold = true) {
   const f = document.createDocumentFragment();
   let i = 0;
   for (const m of t.matchAll(RX)) {
     f.append(t.slice(i, m.index));
-    if (m[1] != null) f.append(bold ? h("b", null, rich(m[1], false)) : rich(m[1], false));
-    else if (m[2] != null) f.append("«", ar(m[2], "qa"), "»");
+    if (m[1] != null) { const a = link(m[2], null, m[1]); a.target = "_blank"; a.rel = "noopener"; f.append(a); }
+    else if (m[3] != null) f.append(bold ? h("b", null, rich(m[3], false)) : rich(m[3], false));
+    else if (m[4] != null) f.append("«", ar(m[4], "qa"), "»");
     else {
-      const s = +en(m[3]), a = +en(m[4]);
+      const s = +en(m[5]), a = +en(m[6]);
       f.append(s >= 1 && s <= 114 ? link(`#/${s}/${a}`, "ref", m[0]) : m[0]);
     }
     i = m.index + m[0].length;
@@ -79,7 +80,8 @@ function viewIndex(IX) {
     h("header", "hero",
       h("p", "eyebrow", "ترجمه‌ای که فقط از خودِ قرآن می‌آید"),
       h("h1", null, "قرآن به روایتِ قرآن"),
-      h("p", "lead", "معنای هر واژه از کاربردهایش در خودِ قرآن گرفته شده و رنگش می‌گوید پشتوانه‌اش چقدر است. سوره به سوره پیش می‌رویم؛ سوره‌ای که هنوز ترجمه نشده، واژه‌به‌واژه آمده است.")),
+      h("p", "lead", "معنای هر واژه از کاربردهایش در خودِ قرآن گرفته شده و رنگش می‌گوید پشتوانه‌اش چقدر است. سوره به سوره پیش می‌رویم؛ سوره‌ای که هنوز ترجمه نشده، واژه‌به‌واژه آمده است."),
+      h("p", "lead", link("#/about", "more", "این پروژه چیست؟ ←"))),
     h("div", "prog", `${fa(tr)} سوره از ۱۱۴ با ترجمهٔ روان`, h("div", "track", (() => { const f = h("div", "fill"); f.style.width = (tr / 114 * 100).toFixed(1) + "%"; return f; })())),
     h("div", "tools", q, ctl),
     list,
@@ -249,6 +251,25 @@ function jump(verse) {
   el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
 }
 
+// ——— دربارهٔ پروژه ———
+function viewAbout(B) {
+  document.title = "این پروژه چیست؟ — قرآن به روایتِ قرآن";
+  const kids = [h("nav", "bar", link("#/", null, "☰ فهرست"), h("span", "nm", "دربارهٔ پروژه"), h("span", "sp"))];
+  let box = null;
+  for (const b of B) {
+    if (b.t) kids.push(h("header", "hero", h("p", "eyebrow", "قرآن به روایتِ قرآن"), h("h1", null, b.t)));
+    else if (b.h) { box = h("section", "box", h("h2", null, b.h)); kids.push(box); }
+    else {
+      const el = b.ul ? h("ul", null, ...b.ul.map(t => h("li", null, rich(t)))) : h("p", box ? null : "lead", rich(b.p));
+      if (box) box.append(el); else kids.push(el);
+    }
+  }
+  kids.push(h("p", "lead", link("#/", "more", "→ رفتن به سوره‌ها")),
+    h("footer", null, "کانال: ", link("https://t.me/RedemptionTreatise", null, "@RedemptionTreatise")));
+  app.replaceChildren(...kids);
+  window.scrollTo(0, 0);
+}
+
 // ——— مسیر ———
 let IXP = null;
 async function route() {
@@ -256,6 +277,11 @@ async function route() {
   try {
     IXP = IXP || get("index");
     const IX = await IXP;
+    if (location.hash === "#/about") {
+      if (!cur) listScroll = window.scrollY;
+      if (inTG && tg.BackButton) tg.BackButton.show();
+      viewAbout(await get("about")); cur = {n: 0}; return;
+    }
     if (!m) {
       if (inTG && tg.BackButton) tg.BackButton.hide();
       viewIndex(IX); cur = null; return;
