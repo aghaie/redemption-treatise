@@ -1,6 +1,6 @@
 "use strict";
 // قرآن به روایتِ قرآن: پوستهٔ ثابت؛ داده در data/*.json (ساخته با scripts/miniapp.py)
-// مسیرها: #/  فهرست · #/12  سوره · #/12/45  آیه · #/12/w  واژه‌به‌واژه
+// مسیرها: #/  فهرست · #/about · #/progress  پیشرفتِ واژه‌نامه · #/12  سوره · #/12/45  آیه · #/12/w  واژه‌به‌واژه
 (() => {
 const V = window.APPV || "";
 const app = document.getElementById("app");
@@ -75,7 +75,7 @@ function viewIndex(IX) {
       h("p", "eyebrow", "ترجمه‌ای که فقط از خودِ قرآن می‌آید"),
       h("h1", null, "قرآن به روایتِ قرآن"),
       h("p", "lead", "معنای هر واژه از کاربردهایش در خودِ قرآن گرفته شده و رنگش می‌گوید پشتوانه‌اش چقدر است."),
-      h("p", "lead", link("#/about", "more", "این پروژه چیست؟ ←"))),
+      h("p", "lead", link("#/about", "more", "این پروژه چیست؟ ←"), " · ", link("#/progress", "more", "پیشرفتِ واژه‌نامه ←"))),
     h("div", "tools", q),
     list,
     h("footer", null, "کانال: ", link("https://t.me/RedemptionTreatise", null, "@RedemptionTreatise")));
@@ -257,9 +257,115 @@ function viewAbout(B) {
       if (box) box.append(el); else kids.push(el);
     }
   }
-  kids.push(h("p", "lead", link("#/", "more", "→ رفتن به سوره‌ها")),
+  kids.push(h("p", "lead", link("#/", "more", "→ رفتن به سوره‌ها"), " · ", link("#/progress", "more", "پیشرفتِ واژه‌نامه ←")),
     h("footer", null, "کانال: ", link("https://t.me/RedemptionTreatise", null, "@RedemptionTreatise")));
   app.replaceChildren(...kids);
+  window.scrollTo(0, 0);
+}
+
+// ——— پیشرفتِ واژه‌نامه ———
+const TK = {"علم": "ilm", "ظن قوی": "qavi", "ظن": "zann", "ظن ضعیف": "zaif"};
+const nf = n => fa(Number(n).toLocaleString("en").replace(/,/g, "٬")).replace(".", "٫");
+const short = j => j.split(" ").slice(0, 2).join(" ");
+function chart(P, kind) {
+  // kind "area": فهمیده‌ها به تفکیکِ اطمینان (انباشته) · "bars": تغییرِ هر روز
+  const D = P.days, W = 640, H = kind === "area" ? 260 : 200, L = 40, R = 10, T = 12, B = 26;
+  const box = h("div", "chart"), tip = h("div", "tip"); tip.hidden = true;
+  const sv = (k, a) => `<${k} ${Object.entries(a).map(([x, v]) => `${x}="${v}"`).join(" ")}/>`;
+  const tx = (x, y, s, a = "middle", st = "") => `<text x="${x}" y="${y}" text-anchor="${a}"${st ? ` class="${st}"` : ""}>${s}</text>`;
+  const ev = Math.ceil(D.length / 6);
+  let g = "", xs;
+  if (kind === "area") {
+    const max = Math.max(...D.map(d => d.n)) * 1.08, y = v => H - B - v / max * (H - T - B);
+    const x = i => D.length < 2 ? (W + L) / 2 : L + i * (W - L - R) / (D.length - 1);
+    const st = Math.pow(10, Math.floor(Math.log10(max / 4))), k = [1, 2, 5, 10].find(k => max / (k * st) <= 5) * st;
+    for (let v = 0; v <= max; v += k) g += sv("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), class: "gl"}) + tx(L - 6, y(v) + 4, nf(v), "end");
+    let base = D.map(() => 0);
+    for (let j = P.tiers.length - 1; j >= 0; j--) {
+      const top = D.map((d, i) => base[i] + d.tiers[j]);
+      g += sv("polygon", {points: top.map((v, i) => `${x(i)},${y(v)}`).concat(base.map((v, i) => `${x(i)},${y(v)}`).reverse()).join(" "), class: "a " + TK[P.tiers[j]]});
+      base = top;
+    }
+    g += sv("polyline", {points: D.map((d, i) => `${x(i)},${y(d.n)}`).join(" "), class: "tot"});
+    xs = D.map((_, i) => x(i));
+  } else {
+    const pos = D.map(d => d.new.length + d.up.length), neg = D.map(d => d.lost.length + d.down.length);
+    const mp = Math.max(1, ...pos), tot = (mp + Math.max(...neg)) * 1.1, s = v => v / tot * (H - T - B), z = T + s(mp * 1.06);
+    const x = i => L + (i + .5) * (W - L - R) / D.length, bw = Math.min(34, (W - L - R) / D.length - 6);
+    g += sv("line", {x1: L, x2: W - R, y1: z, y2: z, class: "zl"});
+    D.forEach((d, i) => {
+      const a = s(d.new.length), b = s(d.up.length), c = s(neg[i]), X = x(i) - bw / 2;
+      if (a) g += sv("rect", {x: X, y: z - a, width: bw, height: a, rx: 3, class: "b new"});
+      if (b) g += sv("rect", {x: X, y: z - a - b - (a ? 2 : 0), width: bw, height: b, rx: 3, class: "b up"});
+      if (c) g += sv("rect", {x: X, y: z + 2, width: bw, height: c, rx: 3, class: "b lost"});
+      if (pos[i]) g += tx(x(i), z - a - b - 6, nf(d.new.length), "middle", "val");
+    });
+    xs = D.map((_, i) => x(i));
+  }
+  D.forEach((d, i) => { if (i % ev === 0 || i === D.length - 1) g += tx(xs[i], H - 7, short(d.j)); });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind === "area" ? "شمارِ واژه‌های فهمیده در هر روز" : "تغییرِ هر روز"}">${g}<line class="cross" y1="${T}" y2="${H - B}" visibility="hidden"/></svg>`;
+  box.append(tip);
+  const svg = box.firstChild, cross = svg.lastChild;
+  const show = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    let i = 0; xs.forEach((v, j) => { if (Math.abs(v - px) < Math.abs(xs[i] - px)) i = j; });
+    const d = D[i];
+    cross.setAttribute("x1", xs[i]); cross.setAttribute("x2", xs[i]); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(h("b", null, d.j), ...(kind === "area"
+      ? [h("div", null, `فهمیده: ${nf(d.n)}`), ...P.tiers.map((t, j) => h("div", null, h("i", "sw " + TK[t]), `${t}: ${nf(d.tiers[j])}`))]
+      : [h("div", null, h("i", "sw new"), `تازه: ${nf(d.new.length)}`), h("div", null, h("i", "sw up"), `اطمینانِ بالاتر: ${nf(d.up.length)}`),
+         h("div", null, h("i", "sw lost"), `پایین‌تر یا رفته: ${nf(d.down.length + d.lost.length)}`)]));
+    tip.hidden = false;
+    const br = box.getBoundingClientRect();
+    tip.style.left = Math.max(4, Math.min(e.clientX - br.left + 12, br.width - tip.offsetWidth - 4)) + "px";
+    tip.style.top = Math.max(0, e.clientY - br.top - tip.offsetHeight - 12) + "px";
+  };
+  svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  return box;
+}
+function viewProgress(P) {
+  document.title = "پیشرفتِ واژه‌نامه — قرآن به روایتِ قرآن";
+  const D = P.days, last = D[D.length - 1];
+  const kpi = (b, s) => h("div", "kpi", h("b", null, b), h("span", null, s));
+  const lab = t => h("span", "lab " + (TK[t] || "unk"), t);
+  const group = (title, rows, f) => {
+    if (!rows.length) return null;
+    const N = 30, box = h("div", "grp", h("h3", null, `${title} (${nf(rows.length)})`));
+    const add = rs => rs.forEach(r => box.insertBefore(h("div", "pw", ...f(r)), more));
+    const more = h("button", "showall", `همهٔ ${nf(rows.length)} واژه`); more.type = "button";
+    box.append(more); add(rows.slice(0, N));
+    if (rows.length > N) more.onclick = () => { add(rows.slice(N)); more.remove(); }; else more.remove();
+    return box;
+  };
+  const day = (d, open) => {
+    const det = h("details", "find day"); det.open = open;
+    det.append(h("summary", null, h("b", null, d.j), h("span", "c", ` فهمیده ${nf(d.n)} · تازه ${nf(d.new.length)}` + (d.up.length ? ` · بالاتر ${nf(d.up.length)}` : "") + (d.down.length + d.lost.length ? ` · پایین/رفته ${nf(d.down.length + d.lost.length)}` : ""))));
+    let filled = false;
+    det.addEventListener("toggle", () => {
+      if (filled || !det.open) return; filled = true;
+      det.append(...[group("تازه فهمیده", d.new, r => [ar(r[0], "pa"), lab(r[1]), h("span", "pr", r[2])]),
+        group("اطمینانِ بالاتر", d.up, r => [ar(r[0], "pa"), h("span", null, lab(r[1]), " ← ", lab(r[2])), h("span", "pr", r[3])]),
+        group("اطمینانِ پایین‌تر", d.down, r => [ar(r[0], "pa"), h("span", null, lab(r[1]), " ← ", lab(r[2])), h("span", "pr", r[3])]),
+        group("از دست رفته", d.lost, r => [ar(r[0], "pa"), lab(r[1]), h("span", "pr", "")])].filter(Boolean));
+      if (!d.new.length && !d.up.length && !d.down.length && !d.lost.length) det.append(h("p", "c", "در این روز معنایی عوض نشد."));
+    });
+    if (open) det.dispatchEvent(new Event("toggle"));
+    return det;
+  };
+  app.replaceChildren(
+    h("nav", "bar", link("#/", null, "☰ فهرست"), h("span", "nm", "پیشرفتِ واژه‌نامه"), h("span", "sp")),
+    h("header", "hero", h("p", "eyebrow", "قرآن به روایتِ قرآن"), h("h1", null, "چند واژه را فهمیده‌ایم؟"),
+      h("p", "lead", "«فهمیده» یعنی واژه‌ای که معنایش از خودِ قرآن درآمده، با هر درجه‌ای از اطمینان جز «ناشناخته». هر روز آخرین وضعِ آن روز است.")),
+    h("div", "kpis", kpi(nf(last.n), `از ${nf(P.lem)} واژهٔ قرآن (${fa((last.n / P.lem * 100).toFixed(1)).replace(".", "٫")}٪)`),
+      kpi(fa(String(last.cov).replace(".", "٫")) + "٪", "از واژه‌های متن (با تکرار) معنا دارد"),
+      kpi(nf(last.tiers[0] + last.tiers[1]), "با اطمینانِ «علم» یا «ظنِ قوی»")),
+    h("section", "box", h("h2", null, "واژه‌های فهمیده، به تفکیکِ اطمینان"),
+      h("div", "legend", ...P.tiers.map(t => h("span", null, h("i", "sw " + TK[t]), t))), chart(P, "area")),
+    h("section", "box", h("h2", null, "تغییرِ هر روز"),
+      h("div", "legend", h("span", null, h("i", "sw new"), "تازه فهمیده"), h("span", null, h("i", "sw up"), "اطمینانِ بالاتر"), h("span", null, h("i", "sw lost"), "پایین‌تر یا رفته")), chart(P, "bars")),
+    h("section", "box", h("h2", null, "روز به روز"), h("p", "c", "در هر روز پرکاربردترین واژه‌ها اول آمده‌اند."), ...D.slice().reverse().map((d, k) => day(d, k === 0))),
+    h("footer", null, "کانال: ", link("https://t.me/RedemptionTreatise", null, "@RedemptionTreatise")));
   window.scrollTo(0, 0);
 }
 
@@ -274,6 +380,11 @@ async function route() {
       if (!cur) listScroll = window.scrollY;
       if (inTG && tg.BackButton) tg.BackButton.show();
       viewAbout(await get("about")); cur = {n: 0}; return;
+    }
+    if (location.hash === "#/progress") {
+      if (!cur) listScroll = window.scrollY;
+      if (inTG && tg.BackButton) tg.BackButton.show();
+      viewProgress(await get("progress")); cur = {n: 0}; return;
     }
     if (!m) {
       if (inTG && tg.BackButton) tg.BackButton.hide();
