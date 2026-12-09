@@ -289,16 +289,16 @@ function chart(P, kind) {
     g += sv("polyline", {points: D.map((d, i) => `${x(i)},${y(d.n)}`).join(" "), class: "tot"});
     xs = D.map((_, i) => x(i));
   } else {
-    const pos = D.map(d => d.new.length + d.up.length), neg = D.map(d => d.lost.length + d.down.length);
+    const pos = D.map(d => d.new + d.up), neg = D.map(d => d.lost + d.down);
     const mp = Math.max(1, ...pos), tot = (mp + Math.max(...neg)) * 1.1, s = v => v / tot * (H - T - B), z = T + s(mp * 1.06);
     const x = i => L + (i + .5) * (W - L - R) / D.length, bw = Math.min(34, (W - L - R) / D.length - 6);
     g += sv("line", {x1: L, x2: W - R, y1: z, y2: z, class: "zl"});
     D.forEach((d, i) => {
-      const a = s(d.new.length), b = s(d.up.length), c = s(neg[i]), X = x(i) - bw / 2;
+      const a = s(d.new), b = s(d.up), c = s(neg[i]), X = x(i) - bw / 2;
       if (a) g += sv("rect", {x: X, y: z - a, width: bw, height: a, rx: 3, class: "b new"});
       if (b) g += sv("rect", {x: X, y: z - a - b - (a ? 2 : 0), width: bw, height: b, rx: 3, class: "b up"});
       if (c) g += sv("rect", {x: X, y: z + 2, width: bw, height: c, rx: 3, class: "b lost"});
-      if (pos[i]) g += tx(x(i), z - a - b - 6, nf(d.new.length), "middle", "val");
+      if (pos[i]) g += tx(x(i), z - a - b - 6, nf(d.new), "middle", "val");
     });
     xs = D.map((_, i) => x(i));
   }
@@ -313,8 +313,8 @@ function chart(P, kind) {
     cross.setAttribute("x1", xs[i]); cross.setAttribute("x2", xs[i]); cross.setAttribute("visibility", "visible");
     tip.replaceChildren(h("b", null, d.j), ...(kind === "area"
       ? [h("div", null, `فهمیده: ${nf(d.n)}`), ...P.tiers.map((t, j) => h("div", null, h("i", "sw " + TK[t]), `${t}: ${nf(d.tiers[j])}`))]
-      : [h("div", null, h("i", "sw new"), `تازه: ${nf(d.new.length)}`), h("div", null, h("i", "sw up"), `اطمینانِ بالاتر: ${nf(d.up.length)}`),
-         h("div", null, h("i", "sw lost"), `پایین‌تر یا رفته: ${nf(d.down.length + d.lost.length)}`)]));
+      : [h("div", null, h("i", "sw new"), `تازه: ${nf(d.new)}`), h("div", null, h("i", "sw up"), `اطمینانِ بالاتر: ${nf(d.up)}`),
+         h("div", null, h("i", "sw lost"), `پایین‌تر یا رفته: ${nf(d.down + d.lost)}`)]));
     tip.hidden = false;
     const br = box.getBoundingClientRect();
     tip.style.left = Math.max(4, Math.min(e.clientX - br.left + 12, br.width - tip.offsetWidth - 4)) + "px";
@@ -340,15 +340,19 @@ function viewProgress(P) {
   };
   const day = (d, open) => {
     const det = h("details", "find day"); det.open = open;
-    det.append(h("summary", null, h("b", null, d.j), h("span", "c", ` فهمیده ${nf(d.n)} · تازه ${nf(d.new.length)}` + (d.up.length ? ` · بالاتر ${nf(d.up.length)}` : "") + (d.down.length + d.lost.length ? ` · پایین/رفته ${nf(d.down.length + d.lost.length)}` : ""))));
+    det.append(h("summary", null, h("b", null, d.j), h("span", "c", ` فهمیده ${nf(d.n)} · تازه ${nf(d.new)}` + (d.up ? ` · بالاتر ${nf(d.up)}` : "") + (d.down + d.lost ? ` · پایین/رفته ${nf(d.down + d.lost)}` : ""))));
     let filled = false;
-    det.addEventListener("toggle", () => {
+    det.addEventListener("toggle", async () => {
       if (filled || !det.open) return; filled = true;
+      if (!(d.new + d.up + d.down + d.lost)) { det.append(h("p", "c", "در این روز معنایی عوض نشد.")); return; }
+      const wait = h("p", "c", "در حالِ بارگذاری…"); det.append(wait);
+      let L;
+      try { L = await get(`progress-${d.d}`); } catch (e) { wait.textContent = "بارگذاری نشد؛ روز را ببند و دوباره باز کن."; filled = false; delete cache[`progress-${d.d}`]; return; }
+      wait.remove(); d = {...d, ...L};
       det.append(...[group("تازه فهمیده", d.new, r => [ar(r[0], "pa"), lab(r[1]), h("span", "pr", r[2])]),
         group("اطمینانِ بالاتر", d.up, r => [ar(r[0], "pa"), h("span", null, lab(r[1]), " ← ", lab(r[2])), h("span", "pr", r[3])]),
         group("اطمینانِ پایین‌تر", d.down, r => [ar(r[0], "pa"), h("span", null, lab(r[1]), " ← ", lab(r[2])), h("span", "pr", r[3])]),
         group("از دست رفته", d.lost, r => [ar(r[0], "pa"), lab(r[1]), h("span", "pr", "")])].filter(Boolean));
-      if (!d.new.length && !d.up.length && !d.down.length && !d.lost.length) det.append(h("p", "c", "در این روز معنایی عوض نشد."));
     });
     if (open) det.dispatchEvent(new Event("toggle"));
     return det;
