@@ -4,7 +4,7 @@
 (() => {
 const V = window.APPV || "";
 const app = document.getElementById("app");
-const LAB = {ilm: ["علم", "قرآن صریح گفته"], qavi: ["ظن قوی", "دو گواهِ جدا"], zann: ["ظن", "یک گواه"], zaif: ["ظن ضعیف", "گواهِ سست"], unk: ["ناشناخته", "قرآن ساکت است"]};
+const LAB = {ilm: ["علم", "قرآن صریح گفته"], qavi: ["ظن قوی", "دو گواهِ جدا"], zann: ["ظن", "یک گواه"], zaif: ["ظن ضعیف", "گواهِ سست"], unk: ["ناشناخته", "شاهد کافی نیافتیم"]};
 const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const en = s => String(s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -76,6 +76,7 @@ function viewIndex(IX) {
       h("h1", null, "قرآن به روایتِ قرآن"),
       h("p", "lead", "معنای هر واژه از کاربردهایش در خودِ قرآن گرفته شده و رنگش می‌گوید پشتوانه‌اش چقدر است."),
       h("p", "lead", link("#/about", "more", "این پروژه چیست؟ ←"), " · ", link("#/progress", "more", "پیشرفتِ واژه‌نامه ←"))),
+    link("#/atlas", "atlas-entry", h("b", null, "اطلس تدبر"), h("span", null, "از پرسش تا آیه و عمل"), h("b", null, "←")),
     h("div", "tools", q),
     list,
     h("footer", null, "کانال: ", link("https://t.me/RedemptionTreatise", null, "@RedemptionTreatise")));
@@ -168,6 +169,7 @@ function verseRow(S, v, mode, counts) {
     for (const w of v.w) if (w[2]) counts[w[2]] = (counts[w[2]] || 0) + 1;
     row.append(panel); showWords();
   }
+  row.append(link(mapPath(S.n + ":" + v.n), "map-link", "پیوندهای آیه ←"));
   return row;
 }
 function summaryBoxes(S) {
@@ -242,6 +244,125 @@ function jump(verse) {
   if (!el) return;
   el.scrollIntoView({block: "center"});
   el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
+}
+
+// اطلس: فهرست، مسیر یک پرسش، و همسایه‌های یک آیه
+const versePath = ref => "#/" + ref.replace(":", "/");
+const mapPath = ref => "#/atlas/" + ref.replace(":", "/");
+function verseName(IX, ref) {
+  const [s, a] = ref.split(":");
+  return IX.s[s - 1].name + " " + fa(a);
+}
+function studyLink(IX, x) {
+  return link("#/atlas/" + x.step, "study-link", h("span", "step", fa(x.step)),
+    h("span", null, h("b", null, x.q), h("small", null,
+      Object.keys(x.verses).map(r => verseName(IX, r)).join("، "))), h("span", "arrow", "‹"));
+}
+function atlasPage(title, ...body) {
+  document.title = title + " — قرآن به روایت قرآن";
+  app.replaceChildren(h("nav", "bar", link("#/", null, "فهرست سوره‌ها"), h("span", "sp"),
+    location.hash === "#/atlas" ? null : link("#/atlas", null, "اطلس تدبر ←")),
+    h("article", "atlas", ...body));
+  window.scrollTo(0, 0);
+  cur = {n: 0};
+}
+
+let atlasQuery = "";
+function atlasIndex(IX, A) {
+  const q = h("input", "search");
+  q.type = "search"; q.value = atlasQuery;
+  q.placeholder = "واژه، نام سوره یا نشانی آیه مثل ۷:۵۳";
+  q.setAttribute("aria-label", "جست‌وجوی پرسش‌ها و آیات");
+  const list = h("div", "study-list"), status = h("p", "hint");
+  status.setAttribute("role", "status");
+  function draw() {
+    atlasQuery = q.value;
+    const query = norm(en(q.value));
+    const key = query.match(/^(\d{1,3})[:/](\d{1,3})$/);
+    const ref = key && (+key[1] + ":" + +key[2]);
+    const valid = key && IX.s[key[1] - 1] && +key[2] > 0 && +key[2] <= IX.s[key[1] - 1].a;
+    const results = A.studies.filter(x => key ? x.verses[ref] :
+      String(x.step) === query || norm(en([x.q, x.reading, x.limit, x.practice, ...Object.entries(x.verses)
+        .map(([r, t]) => verseName(IX, r) + " " + t + " " + A.texts[r])].join(" "))).includes(query));
+    status.textContent = key && !valid ? "این نشانی در قرآن نیست." :
+      results.length ? fa(results.length) + " پرسش، از تازه‌ترین گام" :
+      valid ? "هنوز پرسشی برای این آیه ثبت نشده است." : "پرسشی پیدا نشد. واژهٔ دیگری را جست‌وجو کن.";
+    list.replaceChildren(...results.reverse().map(x => studyLink(IX, x)));
+    if (valid) list.prepend(link(mapPath(ref), "go-map", "پیوندهای " + verseName(IX, ref) + " ←"));
+  }
+  q.oninput = draw; draw();
+  atlasPage("اطلس تدبر", h("header", "hero", h("h1", null, "اطلس تدبر"),
+    h("p", "lead", "یک پرسش را دنبال کن، آیه‌ها را کنار هم بخوان و برداشت خودت را بیازما.")),
+    h("div", "tools", q), status, list);
+}
+
+function studyPage(IX, A, step) {
+  const x = A.studies[step - 1];
+  if (!x) { location.hash = "#/atlas"; return; }
+  const trail = h("div", "trail");
+  for (const [r, note] of Object.entries(x.verses)) {
+    const item = h("details", null, h("summary", null, h("b", null, verseName(IX, r)), " · ", note),
+      ar(A.texts[r], "atlas-ar"), h("div", "atlas-actions",
+        link(versePath(r), null, "ترجمه و سیاق"), link(mapPath(r), null, "پیوندهای آیه ←")));
+    item.open = !trail.childElementCount;
+    trail.append(item);
+  }
+  const next = h("nav", "study-list");
+  for (const n of [step - 1, step + 1]) if (A.studies[n - 1]) next.append(studyLink(IX, A.studies[n - 1]));
+  atlasPage(x.q, h("header", "hero", h("p", "eyebrow", "گام " + fa(step) + " از " + fa(A.studies.length)),
+    h("h1", null, x.q)), trail,
+    h("section", "reflection", h("h2", null, "برداشت از آیات"), h("p", null, x.reading),
+      h("h2", null, "مرز این برداشت"), h("p", null, x.limit)),
+    h("section", "practice", h("h2", null, "در عمل بیازما"), h("p", null, x.practice)),
+    h("h2", null, "ادامهٔ مسیر"), next);
+}
+
+function networkPage(IX, A, N, S, a) {
+  const ref = S.n + ":" + a, verse = S.v[a - 1];
+  if (!verse) { location.hash = "#/atlas"; return; }
+  const title = verseName(IX, ref);
+  const related = A.studies.filter(x => x.verses[ref]);
+  const body = [h("header", "hero", h("h1", null, title), ar(verse.ar, "atlas-ar"),
+    link(versePath(ref), "more", "ترجمه و سیاق آیه ←"))];
+  if (related.length) body.push(h("h2", null, "پرسش‌های این آیه"),
+    h("div", "study-list", ...related.reverse().map(x => studyLink(IX, x))));
+  function neighbors(edges, heading, note) {
+    const refs = new Map();
+    for (const [from, to, label] of edges) {
+      if (from !== ref && to !== ref) continue;
+      const other = from === ref ? to : from;
+      if (!refs.has(other)) refs.set(other, new Set());
+      refs.get(other).add(label);
+    }
+    if (!refs.size) return;
+    const list = h("div", "neighbors");
+    for (const [other, labels] of refs) {
+      const why = [...labels].map(t => typeof t === "number" ? "توالی " + fa(t) + " واژهٔ پایه" : t).join("، ");
+      const row = h("details", null, h("summary", null, h("b", null, verseName(IX, other)), " · ", why));
+      row.ontoggle = async () => {
+        if (!row.open || row.querySelector(".atlas-ar, .pending")) return;
+        row.querySelector(".hint")?.remove();
+        const [s, n] = other.split(":");
+        const pending = h("p", "hint pending", "در حال دریافت آیه…");
+        row.append(pending);
+        try {
+          const data = await get(pad(s));
+          pending.replaceWith(ar(data.v[n - 1].ar, "atlas-ar"), h("div", "atlas-actions",
+            link(versePath(other), null, "ترجمه و سیاق"), link(mapPath(other), null, "ادامه از این آیه ←")));
+        } catch {
+          delete cache[pad(s)];
+          pending.classList.remove("pending");
+          pending.textContent = "آیه دریافت نشد. این بخش را ببند و دوباره باز کن.";
+        }
+      };
+      list.append(row);
+    }
+    body.push(h("h2", null, heading + " (" + fa(refs.size) + ")"), h("p", "hint", note), list);
+  }
+  neighbors(N.pairs, "مقایسه‌های پژوهشی", "این آیه‌ها در پژوهش کنار هم خوانده شده‌اند. عنوان هر ردیف نوع مقایسه را نشان می‌دهد.");
+  neighbors(N.words, "شباهت‌های واژگانی", "این پیوندها را برنامه از واژه‌ها و توالی‌های کم‌تکرار پیدا کرده است. شباهت لفظی به‌تنهایی معنای مشترک را ثابت نمی‌کند.");
+  if (body.length === 1) body.push(h("p", "hint", "هنوز پیوندی برای این آیه ثبت نشده است. می‌توانی آیات پیرامونش را در سوره بخوانی."));
+  atlasPage(title, ...body);
 }
 
 // ——— دربارهٔ پروژه ———
@@ -375,11 +496,26 @@ function viewProgress(P) {
 
 // ——— مسیر ———
 let IXP = null;
+let visit = 0;
 async function route() {
+  const id = ++visit;
+  const atlas = location.hash.match(/^#\/atlas(?:\/(\d+)(?:\/(\d+))?)?$/);
   const m = location.hash.match(/^#\/(\d{1,3})(?:\/(w))?(?:\/(\d{1,3}))?/);
   try {
     IXP = IXP || get("index");
     const IX = await IXP;
+    if (id !== visit) return;
+    if (atlas) {
+      if (!cur) listScroll = window.scrollY;
+      if (inTG && tg.BackButton) tg.BackButton.show();
+      if (atlas[2] && !IX.s[+atlas[1] - 1]) { location.hash = "#/atlas"; return; }
+      const [A, N, S] = await Promise.all([get("atlas"), atlas[2] && get("network"), atlas[2] && get(pad(+atlas[1]))]);
+      if (id !== visit) return;
+      if (S) networkPage(IX, A, N, S, +atlas[2]);
+      else if (atlas[1]) studyPage(IX, A, +atlas[1]);
+      else atlasIndex(IX, A);
+      return;
+    }
     if (location.hash === "#/about") {
       if (!cur) listScroll = window.scrollY;
       if (inTG && tg.BackButton) tg.BackButton.show();
@@ -399,13 +535,16 @@ async function route() {
     if (n < 1 || n > 114) { location.hash = "#/"; return; }
     if (inTG && tg.BackButton) tg.BackButton.show();
     const S = await get(pad(n));
+    if (id !== visit) return;
     const mode = S.st !== "tr" || m[2] ? "w" : "tr";
     if (cur && cur.n === n && cur.mode === mode) { jump(m[3] && +m[3]); return; }
     viewSurah(IX, S, mode, m[3] && +m[3]);
   } catch (e) {
+    if (id !== visit) return;
     const rb = h("button", null, "دوباره"); rb.type = "button"; rb.onclick = route;
     app.replaceChildren(h("p", "err", "بارگذاری نشد. اینترنت را ببین و دوباره بزن. ", rb));
-    delete cache.index; IXP = null;
+    for (const key of Object.keys(cache)) delete cache[key];
+    IXP = null;
   }
 }
 window.addEventListener("hashchange", route);
